@@ -1,0 +1,441 @@
+/* scheduler.css */
+
+/* --- OUTLOOK-STYLE SCHEDULER --- */
+
+/* View Toggles (Pills) */
+.view-toggles {
+    display: flex;
+    background: #f3f4f6;
+    padding: 4px;
+    border-radius: 8px;
+    gap: 4px;
+}
+
+.btn-view-toggle {
+    background: transparent;
+    border: none;
+    padding: 6px 16px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #6b7280;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.btn-view-toggle:hover { color: #1f2937; background: #e5e7eb; }
+.btn-view-toggle.active { background: white; color: var(--primary); box-shadow: 0 1px 2px rgba(0,0,0,0.1); }
+
+/* Main Container */
+.scheduler-container {
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    background: white;
+    height: 700px; /* Fixed height for scrolling */
+    overflow-y: auto; /* Scroll vertical */
+    overflow-x: auto; /* Scroll horizontal if needed */
+    position: relative;
+    display: flex;
+    flex-direction: column;
+}
+
+/* --- WEEK & DAY VIEW (Vertical Time Slots) --- */
+.calendar-view {
+    display: flex;
+    min-width: 100%;
+    position: relative; /* REQUIRED for the row highlight overlay */
+}
+
+/* Time Gutter (Left Column) */
+.calendar-time-col {
+    width: 70px;
+    flex-shrink: 0;
+    border-right: 1px solid #e5e7eb;
+    background: #f9fafb;
+    position: sticky;
+    left: 0;
+    z-index: 20;
+}
+
+.time-slot {
+    height: 60px; /* 1 Hour = 60px */
+    border-top: 1px solid #f3f4f6; 
+    font-size: 0.75rem;
+    color: #9ca3af;
+    text-align: center;
+    padding-top: 5px;
+    cursor: default; /* Keep cursor standard */
+}
+
+/* Day Columns */
+.calendar-day-col {
+    flex: 1;
+    min-width: 120px; /* Prevent squishing on mobile */
+    border-right: 1px solid #f3f4f6;
+    position: relative;
+    background: white;
+}
+
+.calendar-day-col:last-child { border-right: none; }
+
+.cal-header {
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: var(--text-dark);
+    border-bottom: 1px solid #e5e7eb;
+    background: #fff;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+}
+
+.day-slots {
+    position: relative;
+    height: 1800px; /* 30 hours * 60px/hr */
+    background-image: linear-gradient(to bottom, #f3f4f6 1px, transparent 1px);
+    background-size: 100% 60px; 
+}
+
+/* --- INTERACTIVE GRID HIGHLIGHTS --- */
+
+/* 1. Time Slot Row Highlight (Now fully controlled by JS) */
+
+/* This class is added via JS when the mouse is in the corresponding row */
+.time-slot.active-time {
+    background-color: #0d9488; /* Teal primary color */
+    color: white;
+    font-weight: bold;
+    border-top-color: #0f766e;
+    transition: background-color 0.05s ease-out; /* Very fast transition for responsiveness */
+}
+
+/* We still need the overlay for the row highlight in the grid area */
+.calendar-view::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 70px; /* Start after the .calendar-time-col width */
+    right: 0;
+    width: auto;
+    height: 60px; /* Height of one hour slot */
+    background-color: transparent; /* Default state */
+    pointer-events: none; /* Allows clicks to pass through */
+    z-index: 50; /* Above the grid, below the events/shifts */
+    transition: transform 0.15s ease-out, background-color 0.15s ease-out; 
+}
+
+/* This is the key change: Target the ::before element when the time slot has the JS-controlled .active-time class */
+.calendar-time-col .time-slot.active-time ~ .calendar-view::before {
+    background-color: rgba(13, 148, 136, 0.08); /* Light primary color highlight */
+}
+
+/* Define the highlight transformation for each hour (0 to 29) 
+   Position = 40px (header) + (index * 60px) (slot height)
+*/
+.calendar-time-col .time-slot[data-hour-index="0"].active-time ~ .calendar-view::before { transform: translateY(40px); } 
+.calendar-time-col .time-slot[data-hour-index="1"].active-time ~ .calendar-view::before { transform: translateY(100px); }
+.calendar-time-col .time-slot[data-hour-index="2"].active-time ~ .calendar-view::before { transform: translateY(160px); }
+.calendar-time-col .time-slot[data-hour-index="3"].active-time ~ .calendar-view::before { transform: translateY(220px); }
+.calendar-time-col .time-slot[data-hour-index="4"].active-time ~ .calendar-view::before { transform: translateY(280px); }
+.calendar-time-col .time-slot[data-hour-index="5"].active-time ~ .calendar-view::before { transform: translateY(340px); }
+.calendar-time-col .time-slot[data-hour-index="6"].active-time ~ .calendar-view::before { transform: translateY(400px); }
+.calendar-time-col .time-slot[data-hour-index="7"].active-time ~ .calendar-view::before { transform: translateY(460px); }
+.calendar-time-col .time-slot[data-hour-index="8"].active-time ~ .calendar-view::before { transform: translateY(520px); }
+.calendar-time-col .time-slot[data-hour-index="9"].active-time ~ .calendar-view::before { transform: translateY(580px); }
+.calendar-time-col .time-slot[data-hour-index="10"].active-time ~ .calendar-view::before { transform: translateY(640px); }
+.calendar-time-col .time-slot[data-hour-index="11"].active-time ~ .calendar-view::before { transform: translateY(700px); }
+.calendar-time-col .time-slot[data-hour-index="12"].active-time ~ .calendar-view::before { transform: translateY(760px); }
+.calendar-time-col .time-slot[data-hour-index="13"].active-time ~ .calendar-view::before { transform: translateY(820px); }
+.calendar-time-col .time-slot[data-hour-index="14"].active-time ~ .calendar-view::before { transform: translateY(880px); }
+.calendar-time-col .time-slot[data-hour-index="15"].active-time ~ .calendar-view::before { transform: translateY(940px); }
+.calendar-time-col .time-slot[data-hour-index="16"].active-time ~ .calendar-view::before { transform: translateY(1000px); }
+.calendar-time-col .time-slot[data-hour-index="17"].active-time ~ .calendar-view::before { transform: translateY(1060px); }
+.calendar-time-col .time-slot[data-hour-index="18"].active-time ~ .calendar-view::before { transform: translateY(1120px); }
+.calendar-time-col .time-slot[data-hour-index="19"].active-time ~ .calendar-view::before { transform: translateY(1180px); }
+.calendar-time-col .time-slot[data-hour-index="20"].active-time ~ .calendar-view::before { transform: translateY(1240px); }
+.calendar-time-col .time-slot[data-hour-index="21"].active-time ~ .calendar-view::before { transform: translateY(1300px); }
+.calendar-time-col .time-slot[data-hour-index="22"].active-time ~ .calendar-view::before { transform: translateY(1360px); }
+.calendar-time-col .time-slot[data-hour-index="23"].active-time ~ .calendar-view::before { transform: translateY(1420px); }
+.calendar-time-col .time-slot[data-hour-index="24"].active-time ~ .calendar-view::before { transform: translateY(1480px); }
+.calendar-time-col .time-slot[data-hour-index="25"].active-time ~ .calendar-view::before { transform: translateY(1540px); }
+.calendar-time-col .time-slot[data-hour-index="26"].active-time ~ .calendar-view::before { transform: translateY(1600px); }
+    /* These indices need to be updated to account for the 30-hour rendering */
+.calendar-time-col .time-slot[data-hour-index="27"].active-time ~ .calendar-view::before { transform: translateY(1660px); }
+.calendar-time-col .time-slot[data-hour-index="28"].active-time ~ .calendar-view::before { transform: translateY(1720px); }
+.calendar-time-col .time-slot[data-hour-index="29"].active-time ~ .calendar-view::before { transform: translateY(1780px); }
+
+
+
+/* 2. Column Hover Highlight (The light green highlight on Tue, 12/9 in the image) */
+
+/* Add a hoverable overlay that appears when mousing over the time slot area */
+.day-slots::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 59px,
+        rgba(0, 0, 0, 0.05) 59px, 
+        rgba(0, 0, 0, 0.05) 60px
+    );
+    background-size: 100% 60px;
+    pointer-events: none;
+    transition: background-color 0.1s ease;
+}
+
+/* When hovering over the entire day column (which contains the time slots) */
+.calendar-day-col:hover .day-slots {
+    cursor: pointer;
+    background-color: rgba(13, 148, 136, 0.02); 
+}
+
+/* Change the gradient color on hover to highlight the individual slots */
+.calendar-day-col:hover .day-slots::after {
+    background-image: repeating-linear-gradient(
+        to bottom,
+        rgba(13, 148, 136, 0.05) 0px, 
+        rgba(13, 148, 136, 0.05) 59px,
+        rgba(0, 0, 0, 0.08) 59px, 
+        rgba(0, 0, 0, 0.08) 60px
+    );
+    pointer-events: auto; 
+}
+
+/* Ensure the time gutter (left column) doesn't participate in the day-column hover effect */
+.calendar-time-col:hover {
+    cursor: default;
+}
+
+
+/* Events (Absolute Positioned) */
+.day-event {
+    position: absolute;
+    width: 94%;
+    left: 3%;
+    background: #e0f2fe; /* Default Light Blue */
+    border-left: 4px solid #3b82f6;
+    border-radius: 4px;
+    padding: 2px 4px;
+    font-size: 0.75rem;
+    overflow: hidden;
+    cursor: pointer;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    
+    /* Smooth transitions for hover effect */
+    transition: transform 0.2s ease, z-index 0.1s ease, box-shadow 0.2s ease;
+    z-index: 1; /* Base z-index */
+}
+
+/* HOVER EFFECT FOR STACKED CARDS */
+.day-event:hover {
+    transform: scale(1.05); /* Slight pop */
+    z-index: 1000 !important; /* Force to top */
+    box-shadow: 0 8px 20px rgba(0,0,0,0.3); /* Drop shadow */
+    width: 180px !important; /* Force width to be readable */
+    height: auto !important;
+    min-height: 60px;
+    white-space: normal;
+}
+
+
+.event-time { font-weight: 700; color: #1e40af; font-size: 0.7rem; margin-bottom: 2px; }
+.event-title { font-weight: 600; color: #1e3a8a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.event-meta { color: #6b7280; font-size: 0.7rem; margin-top: 2px; }
+
+/* --- UPDATED STATUS COLORS --- */
+
+/* Scheduled (Default) */
+.day-event.scheduled .event-time { color: #1e40af; }
+
+/* Working (Started) -> BLUE */
+.day-event.active { 
+    background: #eff6ff; 
+    border-left-color: #3b82f6; 
+} 
+.day-event.active .event-time { color: #1d4ed8; }
+
+/* Late -> RED */
+.day-event.late { 
+    background: #fee2e2; 
+    border-left-color: #ef4444; 
+} 
+.day-event.late .event-time { color: #991b1b; }
+
+/* Completed -> GREEN */
+.day-event.done { 
+    background: #dcfce7; 
+    border-left-color: #10b981; 
+    opacity: 1; 
+} 
+.day-event.done .event-time { color: #065f46; }
+
+
+/* --- MONTH VIEW (Classic Grid) --- */
+.calendar-month-view {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    height: 100%;
+}
+
+.month-header {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    background: #f9fafb;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.month-day-label {
+    padding: 10px;
+    text-align: center;
+    font-weight: 700;
+    color: #6b7280;
+    font-size: 0.85rem;
+}
+
+.calendar-month-view {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    grid-auto-rows: minmax(100px, 1fr); 
+    background: #e5e7eb; 
+    gap: 1px; 
+}
+
+.calendar-month-view.wrapper {
+    display: block; 
+}
+
+.month-day {
+    background: white;
+    padding: 8px;
+    min-height: 100px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.month-day.other-month { background: #f9fafb; color: #ccc; }
+
+.month-date-num {
+    font-weight: 700;
+    font-size: 0.9rem;
+    margin-bottom: 4px;
+    color: var(--text-dark);
+}
+
+/* Month View Events - Colors Updated */
+.month-event {
+    background: #eff6ff;
+    color: #1e40af;
+    font-size: 0.75rem;
+    padding: 2px 6px;
+    border-radius: 3px;
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    border-left: 3px solid #3b82f6;
+}
+
+.month-event.active { background: #eff6ff; color: #1d4ed8; border-left-color: #3b82f6; }
+.month-event.done { background: #dcfce7; color: #065f46; border-left-color: #10b981; text-decoration: none; }
+.month-event.late { background: #fee2e2; color: #991b1b; border-left-color: #ef4444; }
+
+.month-add-btn {
+    position: absolute;
+    bottom: 5px;
+    right: 5px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: white;
+    border: 1px solid #e5e7eb;
+    color: var(--primary);
+    font-weight: bold;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: 0.2s;
+}
+
+.month-day:hover .month-add-btn { opacity: 1; }
+.month-add-btn:hover { background: var(--primary); color: white; }
+
+/* --- RECURRENCE SELECTOR STYLES --- */
+.day-btn-circle {
+    width: 32px; 
+    height: 32px; 
+    border-radius: 50%; 
+    border: 1px solid #d1d5db;
+    background: white; 
+    color: #6b7280; 
+    font-weight: 700; 
+    font-size: 0.8rem;
+    cursor: pointer; 
+    transition: all 0.2s; 
+    display: flex; 
+    align-items: center; 
+    justify-content: center;
+}
+
+.day-btn-circle:hover { 
+    background: #f3f4f6; 
+    border-color: #9ca3af;
+}
+
+.day-btn-circle.selected { 
+    background: var(--primary); 
+    color: white; 
+    border-color: var(--primary);
+    box-shadow: 0 2px 4px rgba(13, 148, 136, 0.3);
+}
+
+/* --- REPEAT BUTTON STYLE --- */
+.hidden-checkbox { display: none; }
+
+.btn-repeat-toggle {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    background: #f3f4f6;
+    border: 2px dashed #d1d5db;
+    text-align: center;
+    border-radius: 8px;
+    font-weight: 700;
+    color: #4b5563;
+    cursor: pointer;
+    transition: all 0.2s;
+    user-select: none;
+}
+
+.btn-repeat-toggle:hover {
+    background: #e5e7eb;
+    border-color: #9ca3af;
+}
+
+#shiftRepeat:checked + .btn-repeat-toggle {
+    background: #f0fdfa;
+    border-color: var(--primary);
+    color: var(--primary);
+    border-style: solid;
+}
+
+/* Mobile Scheduler */
+@media (max-width: 768px) {
+    .calendar-time-col { width: 50px; }
+    .calendar-day-col { min-width: 150px; } 
+    .event-meta { display: none; } 
+    .view-toggles { width: 100%; justify-content: center; }
+}
